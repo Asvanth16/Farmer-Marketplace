@@ -1,50 +1,43 @@
-import React, { useState, useContext, useEffect } from 'react';
-import { useNavigate } from 'react-router-dom';
-import { AuthContext } from '../context/AuthContext';
-import { Leaf, Lock, Mail, User, ShieldCheck, Loader, UserCheck, MapPin, Sprout } from 'lucide-react';
-import { Link } from "react-router-dom";
+import { useContext, useState } from "react";
+import { Link, useNavigate } from "react-router-dom";
+import {
+    LoaderCircle,
+    LockKeyhole,
+    Mail,
+    MapPin,
+    Sprout,
+    UserRound,
+    UserRoundCheck,
+} from "lucide-react";
+import { AuthContext } from "../context/AuthContext";
+import loginMarketPhoto from "../assets/login-market-photo.jpg";
+
+const inputClassName = "min-h-12 w-full rounded-md border border-[#20251f]/15 bg-white pl-10 pr-3 text-sm text-[#20251f] placeholder:text-[#858c82] focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-[#356b3e]";
+const labelClassName = "block text-sm font-medium text-[#30382f]";
 
 function Register() {
-    const { register } = useContext(AuthContext); 
+    const { register } = useContext(AuthContext);
     const navigate = useNavigate();
-
-    const [name, setName] = useState('');
-    const [email, setEmail] = useState('');
-    const [password, setPassword] = useState('');
-    const [role, setRole] = useState('customer'); 
-    const [error, setError] = useState('');
+    const [name, setName] = useState("");
+    const [email, setEmail] = useState("");
+    const [password, setPassword] = useState("");
+    const [role, setRole] = useState("customer");
+    const [error, setError] = useState("");
     const [isLoading, setIsLoading] = useState(false);
-    const [leaves, setLeaves] = useState([]);
+    const [location, setLocation] = useState("");
+    const [farmingMethod, setFarmingMethod] = useState("organic");
 
-    // Conditional Farmer states
-    const [location, setLocation] = useState('');
-    const [farmingMethod, setFarmingMethod] = useState('organic');
-
-    useEffect(() => {
-        const generatedLeaves = Array.from({ length: 25 }).map((_, i) => ({
-            id: i,
-            left: `${Math.random() * 100}%`,
-            delay: `${Math.random() * 8}s`,
-            duration: `${12 + Math.random() * 16}s`,
-            size: `${12 + Math.random() * 24}px`,
-            opacity: 0.04 + Math.random() * 0.12,
-            rotation: `${Math.random() * 360}deg`,
-        }));
-        setLeaves(generatedLeaves);
-    }, []);
-
-    const handleRoleChange = (newRole) => {
-        setRole(newRole);
-
-        if (newRole !== "farmer") {
+    const handleRoleChange = (nextRole) => {
+        setRole(nextRole);
+        if (nextRole !== "farmer") {
             setLocation("");
             setFarmingMethod("organic");
         }
     };
 
-    const handleSubmit = async (e) => {
-        e.preventDefault();
-        setError('');
+    const handleSubmit = async (event) => {
+        event.preventDefault();
+        setError("");
         setIsLoading(true);
 
         try {
@@ -53,210 +46,106 @@ function Register() {
                 email,
                 password,
                 role,
-                ...(role === 'farmer' && {
-                    farmDetails: {
-                        location,
-                        farmingMethod
-                    }
-                })
+                ...(role === "farmer" && {
+                    farmDetails: { location, farmingMethod },
+                }),
             };
 
             await register(registrationPayload);
-            navigate('/login');
+            navigate("/login");
         } catch (err) {
-            setError(err.response?.data?.message || 'Registration failed. Please try again.');
+            setError(err.response?.data?.message || "Registration failed. Please try again.");
         } finally {
             setIsLoading(false);
         }
     };
 
     return (
-        <div className="flex min-h-screen w-full bg-gradient-to-r from-emerald-950 via-brand-800 to-emerald-300 m-0 p-0 box-border overflow-x-hidden overflow-y-auto antialiased select-none relative">
-
-            {/* GLOBAL FALLING LEAVES LAYER */}
-            <div className="absolute inset-0 pointer-events-none overflow-hidden z-0">
-                {leaves.map((leaf) => (
-                    <div
-                        key={leaf.id}
-                        className="absolute animate-fall"
-                        style={{
-                            left: leaf.left,
-                            top: '-5%',
-                            animationDelay: leaf.delay,
-                            animationDuration: leaf.duration,
-                            opacity: leaf.opacity,
-                        }}
-                    >
-                        <Leaf
-                            size={leaf.size}
-                            fill="currentColor"
-                            className="text-white"
-                            style={{ transform: `rotate(${leaf.rotation})` }}
-                        />
-                    </div>
-                ))}
-            </div>
-
-            {/* ================= LEFT SIDE (DESKTOP ONLY) ================= */}
-            <div className="hidden lg:flex lg:w-1/2 text-white p-12 xl:p-16 flex-col justify-between relative overflow-hidden shrink-0 bg-transparent z-10">
-                <div className="absolute -top-40 -left-40 w-96 h-96 bg-brand-600 rounded-full blur-3xl opacity-20"></div>
-                <div className="absolute -bottom-40 right-0 w-96 h-96 bg-emerald-800 rounded-full blur-3xl opacity-15"></div>
-
-                <div className="absolute inset-0 flex items-center justify-center pointer-events-none opacity-10">
-                    <div className="animate-spin-slow p-8">
-                        <Leaf className="w-80 h-80 text-brand-100 fill-brand-100/10 stroke-[0.5]" />
-                    </div>
-                </div>
-
-                <div className="flex items-center gap-3 relative z-10">
-                    <div className="p-2 bg-white/10 backdrop-blur-md rounded-xl border border-white/10 shadow-inner">
-                        <Leaf className="h-6 w-6 text-brand-100 fill-brand-100/20" />
-                    </div>
-                    <span className="text-4xl font-black tracking-tight bg-clip-text bg-gradient-to-r from-white to-brand-100">
-                        AgriMarket
-                    </span>
-                </div>
-
-                {/* FIXED HEIGHT SYSTEM PREVENTS LAYOUT JUMPING */}
-                <div className="relative z-10 my-auto flex flex-col justify-center min-h-[220px] space-y-4">
-                    <h1 className="text-4xl xl:text-5xl font-black leading-tight tracking-tight text-white drop-shadow-md">
-                        Grow Your Digital Agricultural Network Today.
+        <main className="min-h-screen bg-[#f7f7f3] text-[#20251f] lg:grid lg:grid-cols-2">
+            <section className="relative hidden min-h-screen overflow-hidden lg:flex lg:flex-col lg:justify-between">
+                <img
+                    src={loginMarketPhoto}
+                    alt="A farmer arranging fresh vegetables in wooden market crates"
+                    className="absolute inset-0 h-full w-full object-cover object-center"
+                />
+                <div aria-hidden="true" className="absolute inset-0 bg-gradient-to-t from-[#151812]/75 via-[#151812]/15 to-[#151812]/25" />
+                <Link to="/" className="relative z-10 m-10 inline-flex w-fit items-center gap-2.5 rounded-sm text-white focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-4 focus-visible:outline-white xl:m-14">
+                    <Sprout size={21} strokeWidth={1.8} />
+                    <span className="text-lg font-semibold tracking-[-0.03em]">AgriMarket</span>
+                </Link>
+                <div className="relative z-10 max-w-2xl px-10 pb-12 xl:px-14 xl:pb-16">
+                    <p className="mb-3 text-sm font-medium text-white/85">Good food starts close to home</p>
+                    <h1 className="max-w-xl text-4xl font-medium leading-[1.08] tracking-[-0.04em] text-white xl:text-5xl">
+                        Find your place in the local food chain.
                     </h1>
-                    <p className="text-brand-100/80 text-lg max-w-lg leading-relaxed font-normal">
-                        Join thousands of regional farmers and corporate buyers managing real-time inventory sourcing schedules seamlessly.
+                    <p className="mt-5 max-w-lg text-base leading-7 text-white/85">
+                        Create an account to find fresh produce or bring your harvest to nearby customers.
                     </p>
                 </div>
+            </section>
 
-                <div className="flex items-center gap-2 text-xs text-brand-200/80 relative z-10 font-medium tracking-wide">
-                    <ShieldCheck className="h-4 w-4 text-brand-300 animate-pulse" />
-                    <span>Secure Enterprise Dashboard Environment • © 2026</span>
-                </div>
-            </div>
+            <section className="flex min-h-screen items-center justify-center px-5 py-10 sm:px-8 lg:px-12">
+                <div className="w-full max-w-[500px]">
+                    <Link to="/" className="mb-9 inline-flex items-center gap-2.5 rounded-sm text-[#20251f] focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-4 focus-visible:outline-[#356b3e] lg:hidden">
+                        <Sprout size={20} className="text-[#356b3e]" strokeWidth={1.8} />
+                        <span className="text-lg font-semibold tracking-[-0.03em]">AgriMarket</span>
+                    </Link>
 
-            {/* ================= RIGHT SIDE (FORM + MOBILE TOP BRANDING) ================= */}
-            <div className="w-full lg:w-1/2 flex flex-col items-center justify-center p-5 sm:p-10 md:p-10 lg:p-12 xl:p-16 shrink-0 relative bg-transparent z-10">
-                
-                {/* MOBILE & TABLET HEADER ONLY */}
-                <div className="flex lg:hidden items-center gap-3 mb-8 text-white relative z-10 animate-fade-in">
-                    <div className="p-2 bg-white/10 backdrop-blur-md rounded-xl border border-white/10 shadow-inner">
-                        <Leaf className="h-7 w-7 text-brand-100 fill-brand-100/20" />
-                    </div>
-                    <span className="text-3xl sm:text-4xl font-black tracking-tight bg-clip-text bg-gradient-to-r from-white to-brand-100">
-                        AgriMarket
-                    </span>
-                </div>
-
-                {/* RESPONSIVE CONTROLLED FORM CONTAINER */}
-                {/* Increased width baseline from max-w-sm to max-w-[92%] on small touchscreens, and expanded padding metrics */}
-                <div className="w-[94%] max-w-md sm:max-w-md md:max-w-md lg:max-w-lg xl:max-w-xl bg-white border border-slate-100/80 p-6 sm:p-10 md:p-8 lg:p-10 xl:p-12 rounded-2xl shadow-2xl shadow-emerald-950/10 space-y-6 md:space-y-6 lg:space-y-8 relative z-10">
-
-                    <div className="space-y-2.5 md:space-y-2">
-                        <span className="inline-flex items-center gap-1.5 px-3 py-1 rounded-full text-xs font-bold bg-brand-50 text-brand-700 border border-brand-100">
-                            <span className="h-2 w-2 rounded-full bg-brand-500 animate-pulse"></span>
-                            Onboarding Registration
-                        </span>
-                        <h2 className="text-2xl sm:text-3xl lg:text-3xl font-black text-earth-900 tracking-tight">Create Account</h2>
-                        <p className="text-slate-500 text-sm font-medium">Set up your profile to start exploring listings.</p>
-                    </div>
+                    <header className="mb-7">
+                        <p className="mb-3 text-sm font-medium text-[#356b3e]">Join the marketplace</p>
+                        <h2 className="text-3xl font-medium tracking-[-0.035em]">Create your account</h2>
+                        <p className="mt-3 text-sm leading-6 text-[#687166]">Choose how you would like to use AgriMarket.</p>
+                    </header>
 
                     {error && (
-                        <div className="p-4 bg-red-50 border-l-4 border-red-500 text-red-700 text-sm md:text-base font-semibold rounded-r-xl shadow-xs animate-shake">
+                        <div role="alert" className="mb-6 rounded-md border border-[#9b4140]/20 bg-[#f8eeeb] px-4 py-3 text-sm leading-5 text-[#8b4e49]">
                             {error}
                         </div>
                     )}
 
-                    <form onSubmit={handleSubmit} className="space-y-5 md:space-y-5 lg:space-y-6">
-                        
-                        {/* Full Name Field */}
-                        <div className="space-y-2">
-                            <label className="text-sm font-bold text-earth-800 tracking-wide block">Full Name</label>
-                            <div className="relative group">
-                                <User className="absolute left-4 top-1/2 -translate-y-1/2 h-5 w-5 text-slate-400 group-focus-within:text-brand-500 transition-colors" />
-                                <input
-                                    type="text"
-                                    required
-                                    value={name}
-                                    onChange={(e) => setName(e.target.value)}
-                                    placeholder="John Doe"
-                                    className="w-full pl-11 pr-4 py-3 bg-white border border-slate-200 rounded-xl text-earth-900 placeholder-slate-400 focus:outline-none focus:border-brand-500 focus:ring-4 focus:ring-brand-500/10 transition-all text-sm font-medium shadow-xs"
-                                />
+                    <form onSubmit={handleSubmit} className="space-y-5">
+                        <div>
+                            <label htmlFor="register-name" className={labelClassName}>Full name</label>
+                            <div className="relative mt-2">
+                                <UserRound aria-hidden="true" size={17} strokeWidth={1.7} className="pointer-events-none absolute left-3.5 top-1/2 -translate-y-1/2 text-[#858c82]" />
+                                <input id="register-name" type="text" autoComplete="name" required value={name} onChange={(event) => setName(event.target.value)} placeholder="Your name" className={inputClassName} />
                             </div>
                         </div>
 
-                        {/* Email Field */}
-                        <div className="space-y-2">
-                            <label className="text-sm font-bold text-earth-800 tracking-wide block">Email Address</label>
-                            <div className="relative group">
-                                <Mail className="absolute left-4 top-1/2 -translate-y-1/2 h-5 w-5 text-slate-400 group-focus-within:text-brand-500 transition-colors" />
-                                <input
-                                    type="email"
-                                    required
-                                    value={email}
-                                    onChange={(e) => setEmail(e.target.value)}
-                                    placeholder="name@example.com"
-                                    className="w-full pl-11 pr-4 py-3 bg-white border border-slate-200 rounded-xl text-earth-900 placeholder-slate-400 focus:outline-none focus:border-brand-500 focus:ring-4 focus:ring-brand-500/10 transition-all text-sm font-medium shadow-xs"
-                                />
+                        <div>
+                            <label htmlFor="register-email" className={labelClassName}>Email</label>
+                            <div className="relative mt-2">
+                                <Mail aria-hidden="true" size={17} strokeWidth={1.7} className="pointer-events-none absolute left-3.5 top-1/2 -translate-y-1/2 text-[#858c82]" />
+                                <input id="register-email" type="email" autoComplete="email" required value={email} onChange={(event) => setEmail(event.target.value)} placeholder="name@example.com" className={inputClassName} />
                             </div>
                         </div>
 
-                        {/* Account Role Selector */}
-                        <div className="space-y-2">
-                            <label className="text-sm font-bold text-earth-800 tracking-wide block">Select Portal Role</label>
-                            <div className="grid grid-cols-2 gap-3.5">
-                                <button
-                                    type="button"
-                                    onClick={() => handleRoleChange("farmer")}
-                                    className={`py-3 px-4 rounded-xl text-sm font-bold tracking-wide border transition-all flex items-center justify-center gap-2 cursor-pointer ${role === 'farmer'
-                                        ? 'bg-brand-50 border-brand-500 text-brand-700 shadow-md shadow-brand-500/5'
-                                        : 'bg-white border-slate-200 text-slate-500 hover:border-slate-300'
-                                        }`}
-                                >
-                                    <Leaf className="h-5 w-5" />
-                                    I am a Farmer
+                        <fieldset>
+                            <legend className={labelClassName}>I want to join as</legend>
+                            <div className="mt-2 grid grid-cols-2 gap-3">
+                                <button type="button" aria-pressed={role === "customer"} onClick={() => handleRoleChange("customer")} className={`flex min-h-12 items-center justify-center gap-2 rounded-md border px-3 text-sm font-medium transition-colors focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-[#356b3e] ${role === "customer" ? "border-[#356b3e] bg-[#edf2e8] text-[#294f31]" : "border-[#20251f]/15 bg-white text-[#687166] hover:border-[#356b3e]/50"}`}>
+                                    <UserRoundCheck size={17} strokeWidth={1.7} /> Customer
                                 </button>
-                                <button
-                                    type="button"
-                                    onClick={() => handleRoleChange("customer")}
-                                    className={`py-3 px-4 rounded-xl text-sm font-bold tracking-wide border transition-all flex items-center justify-center gap-2 cursor-pointer ${role === 'customer'
-                                        ? 'bg-brand-50 border-brand-500 text-brand-700 shadow-md shadow-brand-500/5'
-                                        : 'bg-white border-slate-200 text-slate-500 hover:border-slate-300'
-                                        }`}
-                                >
-                                    <UserCheck className="h-5 w-5" />
-                                    I am a Customer
+                                <button type="button" aria-pressed={role === "farmer"} onClick={() => handleRoleChange("farmer")} className={`flex min-h-12 items-center justify-center gap-2 rounded-md border px-3 text-sm font-medium transition-colors focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-[#356b3e] ${role === "farmer" ? "border-[#356b3e] bg-[#edf2e8] text-[#294f31]" : "border-[#20251f]/15 bg-white text-[#687166] hover:border-[#356b3e]/50"}`}>
+                                    <Sprout size={17} strokeWidth={1.7} /> Farmer
                                 </button>
                             </div>
-                        </div>
+                        </fieldset>
 
-                        {/* FARMER SPECIFIC INPUTS */}
-                        {role === 'farmer' && (
-                            <div className="space-y-5 animate-fade-in">
-                                {/* Farm Location Field */}
-                                <div className="space-y-2">
-                                    <label className="text-sm font-bold text-earth-800 tracking-wide block">Farm Location</label>
-                                    <div className="relative group">
-                                        <MapPin className="absolute left-4 top-1/2 -translate-y-1/2 h-5 w-5 text-slate-400 group-focus-within:text-brand-500 transition-colors" />
-                                        <input
-                                            type="text"
-                                            required={role === 'farmer'}
-                                            value={location}
-                                            onChange={(e) => setLocation(e.target.value)}
-                                            placeholder="City, State (e.g. Coimbatore, TN)"
-                                            className="w-full pl-11 pr-4 py-3 bg-white border border-slate-200 rounded-xl text-earth-900 placeholder-slate-400 focus:outline-none focus:border-brand-500 focus:ring-4 focus:ring-brand-500/10 transition-all text-sm font-medium shadow-xs"
-                                        />
+                        {role === "farmer" && (
+                            <div className="space-y-5 border-l-2 border-[#356b3e]/20 pl-4">
+                                <div>
+                                    <label htmlFor="farm-location" className={labelClassName}>Farm location</label>
+                                    <div className="relative mt-2">
+                                        <MapPin aria-hidden="true" size={17} strokeWidth={1.7} className="pointer-events-none absolute left-3.5 top-1/2 -translate-y-1/2 text-[#858c82]" />
+                                        <input id="farm-location" type="text" required value={location} onChange={(event) => setLocation(event.target.value)} placeholder="City or region" className={inputClassName} />
                                     </div>
                                 </div>
-
-                                {/* Farming Method Dropdown Selection */}
-                                <div className="space-y-2">
-                                    <label className="text-sm font-bold text-earth-800 tracking-wide block">Farming Method</label>
-                                    <div className="relative group">
-                                        <Sprout className="absolute left-4 top-1/2 -translate-y-1/2 h-5 w-5 text-slate-400 group-focus-within:text-brand-500 transition-colors pointer-events-none" />
-                                        <select
-                                            value={farmingMethod}
-                                            onChange={(e) => setFarmingMethod(e.target.value)}
-                                            className="w-full pl-11 pr-4 py-3 bg-white border border-slate-200 rounded-xl text-earth-900 focus:outline-none focus:border-brand-500 focus:ring-4 focus:ring-brand-500/10 transition-all text-sm font-medium shadow-xs appearance-none"
-                                        >
+                                <div>
+                                    <label htmlFor="farming-method" className={labelClassName}>Farming method</label>
+                                    <div className="relative mt-2">
+                                        <Sprout aria-hidden="true" size={17} strokeWidth={1.7} className="pointer-events-none absolute left-3.5 top-1/2 -translate-y-1/2 text-[#858c82]" />
+                                        <select id="farming-method" value={farmingMethod} onChange={(event) => setFarmingMethod(event.target.value)} className={`${inputClassName} appearance-none`}>
                                             <option value="organic">Organic</option>
                                             <option value="conventional">Conventional</option>
                                         </select>
@@ -265,53 +154,25 @@ function Register() {
                             </div>
                         )}
 
-                        {/* Password Field */}
-                        <div className="space-y-2">
-                            <label className="text-sm font-bold text-earth-800 tracking-wide block">Password</label>
-                            <div className="relative group">
-                                <Lock className="absolute left-4 top-1/2 -translate-y-1/2 h-5 w-5 text-slate-400 group-focus-within:text-brand-500 transition-colors" />
-                                <input
-                                    type="password"
-                                    autoComplete='new-password'
-                                    required
-                                    value={password}
-                                    onChange={(e) => setPassword(e.target.value)}
-                                    placeholder="••••••••"
-                                    className="w-full pl-11 pr-4 py-3 bg-white border border-slate-200 rounded-xl text-earth-900 placeholder-slate-400 focus:outline-none focus:border-brand-500 focus:ring-4 focus:ring-brand-500/10 transition-all text-sm font-medium shadow-xs"
-                                />
+                        <div>
+                            <label htmlFor="register-password" className={labelClassName}>Password</label>
+                            <div className="relative mt-2">
+                                <LockKeyhole aria-hidden="true" size={17} strokeWidth={1.7} className="pointer-events-none absolute left-3.5 top-1/2 -translate-y-1/2 text-[#858c82]" />
+                                <input id="register-password" type="password" autoComplete="new-password" required value={password} onChange={(event) => setPassword(event.target.value)} className={inputClassName} />
                             </div>
                         </div>
 
-                        {/* Action Buttons */}
-                        <div className="space-y-4 pt-3">
-                            <button
-                                type="submit"
-                                disabled={isLoading}
-                                className="w-full flex items-center justify-center gap-2 py-3 px-4 bg-brand-500 hover:bg-brand-600 active:scale-[0.99] text-white font-bold rounded-xl shadow-md shadow-brand-500/10 hover:shadow-brand-600/20 transition-all focus:outline-none focus:ring-4 focus:ring-brand-500/20 disabled:opacity-50 text-base cursor-pointer tracking-wide"
-                            >
-                                {isLoading ? (
-                                    <Loader className="h-5 w-5 animate-spin" />
-                                ) : (
-                                    'Create Secure Profile'
-                                )}
-                            </button>
-
-                            <div className="text-center text-sm font-medium text-slate-500 tracking-wide">
-                                Already have an account?{' '}
-                                <Link
-                                    to="/login"
-                                    className="font-bold text-brand-600 hover:text-brand-700 hover:underline transition-all ml-0.5"
-                                >
-                                    Sign in here
-                                </Link>
-                            </div>
-                        </div>
-
+                        <button type="submit" disabled={isLoading} className="inline-flex min-h-12 w-full items-center justify-center gap-2 rounded-md bg-[#294f31] px-5 text-sm font-medium text-white transition-colors hover:bg-[#203f27] disabled:cursor-wait disabled:opacity-60 focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-[#356b3e]">
+                            {isLoading ? <><LoaderCircle size={17} className="animate-spin" />Creating account</> : "Create account"}
+                        </button>
                     </form>
-                </div>
-            </div>
 
-        </div>
+                    <p className="mt-6 text-center text-sm text-[#687166]">
+                        Already have an account? <Link to="/login" className="font-medium text-[#356b3e] underline-offset-4 hover:text-[#294f31] hover:underline focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-[#356b3e]">Sign in</Link>
+                    </p>
+                </div>
+            </section>
+        </main>
     );
 }
 
