@@ -1,18 +1,17 @@
-import React, { useContext } from 'react';
+import { useContext } from 'react';
 import { Navigate } from 'react-router-dom';
+import { LoaderCircle, Sprout } from 'lucide-react';
 import { AuthContext } from '../context/AuthContext';
 
 function ProtectedRoute({ children, allowedRoles }) {
     const { user, loading, token } = useContext(AuthContext);
 
-    // Show loading screen while AuthContext is fetching user data
     if (loading) {
         return (
-            <div className="min-h-screen flex flex-col items-center justify-center bg-[#060c18]">
-                <div className="animate-spin rounded-full h-14 w-14 border-b-2 border-emerald-500 mb-6"></div>
-                <p className="text-slate-300 text-xl font-bold">
-                    Loading Workspace...
-                </p>
+            <div role="status" aria-live="polite" aria-busy="true" className="flex min-h-screen flex-col items-center justify-center bg-[#f7f7f3] px-5 text-[#20251f]">
+                <Sprout aria-hidden="true" size={24} strokeWidth={1.8} className="mb-5 text-[#356b3e]" />
+                <LoaderCircle aria-hidden="true" size={22} strokeWidth={1.8} className="animate-spin text-[#356b3e]" />
+                <p className="mt-4 text-sm font-medium text-[#687166]">Opening your workspace…</p>
             </div>
         );
     }
