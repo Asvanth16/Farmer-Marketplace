@@ -3,163 +3,49 @@ import { Mail, Sprout } from "lucide-react";
 
 const Footer = () => {
     const location = useLocation();
-    const isActive = (path) => location.pathname === path;
-
-    // Read user role directly from localStorage
-    const userRole = localStorage.getItem('role')?.toLowerCase(); 
-    const token = localStorage.getItem('token');
-    const isLoggedIn = !!token;
+    const userRole = localStorage.getItem("role")?.toLowerCase();
+    const isLoggedIn = !!localStorage.getItem("token");
+    const linkStyle = "rounded-sm text-sm text-[#687166] transition-colors hover:text-[#294f31] focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-[#356b3e]";
+    const activeStyle = "font-medium text-[#294f31]";
 
     return (
-        <footer className="w-full mt-6 sm:mt-12 border-t border-slate-800 bg-slate-950">
-            <div className="w-full mx-auto px-4 sm:px-6 lg:px-8 py-8 sm:py-10">
-                <div className="grid sm:grid-cols-2 lg:grid-cols-4 gap-8">
+        <footer className="border-t border-[#20251f]/10 bg-[#efefe9]">
+            <div className="mx-auto max-w-[1440px] px-5 py-12 sm:px-8 sm:py-14 lg:px-12">
+                <div className="grid gap-10 sm:grid-cols-2 lg:grid-cols-[1.4fr_0.8fr_1fr_1fr] lg:gap-12">
+                    <div className="max-w-sm">
+                        <Link to="/" className="inline-flex items-center gap-2.5 rounded-sm focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-4 focus-visible:outline-[#356b3e]">
+                            <Sprout className="h-5 w-5 text-[#356b3e]" strokeWidth={1.8} />
+                            <span className="text-lg font-semibold tracking-[-0.03em] text-[#20251f]">AgriMarket</span>
+                        </Link>
+                        <p className="mt-4 text-sm leading-6 text-[#687166]">A marketplace for farmers to list fresh produce and customers to order it directly.</p>
+                    </div>
 
-                    {/* Brand */}
+                    <nav aria-label="Footer navigation" className="flex flex-col items-start gap-3">
+                        <h2 className="mb-1 text-sm font-medium text-[#30382f]">Explore</h2>
+                        <Link to="/home" className={`${linkStyle} ${location.pathname === "/home" ? activeStyle : ""}`}>Home</Link>
+                        <Link to="/customer/marketplace" className={`${linkStyle} ${location.pathname.startsWith("/customer") ? activeStyle : ""}`}>Marketplace</Link>
+                        {isLoggedIn && userRole === "farmer" && <Link to="/farmer/dashboard" className={`${linkStyle} ${location.pathname.startsWith("/farmer") ? activeStyle : ""}`}>Farmer dashboard</Link>}
+                        {isLoggedIn && userRole === "admin" && <Link to="/admin/dashboard" className={`${linkStyle} ${location.pathname.startsWith("/admin") ? activeStyle : ""}`}>Admin dashboard</Link>}
+                        <Link to="/login" className={linkStyle}>Log in</Link>
+                        <Link to="/register" className={linkStyle}>Create an account</Link>
+                    </nav>
+
+                    <div className="flex flex-col items-start gap-3">
+                        <h2 className="mb-1 text-sm font-medium text-[#30382f]">Contact</h2>
+                        <a href="mailto:asvanthsibirv@gmail.com" className={`${linkStyle} inline-flex items-center gap-2`}><Mail size={15} />asvanthsibirv@gmail.com</a>
+                        <a href="https://www.linkedin.com/in/asvanth-sibbi-r-v-1605iz09/" target="_blank" rel="noreferrer" className={linkStyle}>LinkedIn</a>
+                    </div>
+
                     <div>
-                        <div className="flex items-center gap-2.5">
-                            <div className="p-1.5 bg-emerald-500/10 rounded-xl border border-emerald-500/20 flex items-center justify-center">
-                                <Sprout className="h-4 w-4 text-emerald-400" />
-                            </div>
-                            <span className="text-base sm:text-lg font-black bg-gradient-to-r from-emerald-400 to-teal-600 bg-clip-text text-transparent tracking-tight leading-tight">
-                                AgriMarket
-                            </span>
-                        </div>
-                        <p className="mt-3 text-slate-400 leading-relaxed text-xs sm:text-sm">
-                            Connecting farmers and customers through technology,
-                            creating a transparent and efficient agricultural
-                            marketplace.
-                        </p>
-                    </div>
-
-                    {/* Quick Links */}
-                    <div className="space-y-2 text-xs sm:text-sm font-bold">
-                        <Link
-                            to="/home"
-                            className={`block pl-2 border-l-2 transition-all duration-300 ${isActive("/home")
-                                ? "border-emerald-400 text-emerald-400"
-                                : "border-transparent text-slate-400 hover:text-emerald-500 hover:border-emerald-500"
-                                }`}
-                        >
-                            Home
-                        </Link>
-
-                        <Link
-                            to="/customer/marketplace"
-                            className={`block pl-2 border-l-2 transition-all duration-300 ${location.pathname.startsWith("/customer")
-                                ? "border-emerald-400 text-emerald-400"
-                                : "border-transparent text-slate-400 hover:text-emerald-500 hover:border-emerald-500"
-                                }`}
-                        >
-                            Marketplace
-                        </Link>
-
-                        {/* Conditional Dashboard Link for Farmers */}
-                        {isLoggedIn && userRole === "farmer" && (
-                            <Link
-                                to="/farmer/dashboard"
-                                className={`block pl-2 border-l-2 transition-all duration-300 ${location.pathname.startsWith("/farmer")
-                                    ? "border-emerald-400 text-emerald-400"
-                                    : "border-transparent text-slate-400 hover:text-emerald-500 hover:border-emerald-500"
-                                    }`}
-                            >
-                                Farmer Dashboard
-                            </Link>
-                        )}
-
-                        {/* Conditional Dashboard Link for Admins */}
-                        {isLoggedIn && userRole === "admin" && (
-                            <Link
-                                to="/admin/dashboard"
-                                className={`block pl-2 border-l-2 transition-all duration-300 ${location.pathname.startsWith("/admin")
-                                    ? "border-emerald-400 text-emerald-400"
-                                    : "border-transparent text-slate-400 hover:text-emerald-500 hover:border-emerald-500"
-                                    }`}
-                            >
-                                Admin Dashboard
-                            </Link>
-                        )}
-
-                        <Link
-                            to="/login"
-                            className={`block pl-2 border-l-2 transition-all duration-300  ${isActive("/login")
-                                ? "border-emerald-400 text-emerald-400"
-                                : "border-transparent text-slate-400 hover:text-emerald-500 hover:border-emerald-500"
-                                }`}
-                        >
-                            Login
-                        </Link>
-
-                        <Link
-                            to="/register"
-                            className={`block pl-2 border-l-2 transition-all duration-300  ${isActive("/register")
-                                ? "border-emerald-400 text-emerald-400"
-                                : "border-transparent text-slate-400 hover:text-emerald-500 hover:border-emerald-500"
-                                }`}
-                        >
-                            Register
-                        </Link>
-                    </div>
-
-                    {/* Contact */}
-                    <div>
-                        <h3 className="text-xs sm:text-sm font-black uppercase tracking-wider mb-3 text-slate-200">
-                            Contact
-                        </h3>
-                        <div className="space-y-2 text-slate-400 text-xs sm:text-sm font-medium">
-                            <a
-                                href="mailto:asvanthsibirv@gmail.com"
-                                className="flex items-center gap-2 hover:text-emerald-400 transition"
-                            >
-                                <Mail className="w-3.5 h-3.5" />
-                                asvanthsibirv@gmail.com
-                            </a>
-                            <a
-                                href="https://www.linkedin.com/in/asvanth-sibbi-r-v-1605iz09/"
-                                target="_blank"
-                                rel="noreferrer"
-                                className="flex items-center gap-2 hover:text-emerald-400 transition"
-                            >
-                                💼 LinkedIn
-                            </a>
-                        </div>
-                    </div>
-
-                    {/* Developer */}
-                    <div className="text-xs sm:text-sm">
-                        <h3 className="font-black uppercase tracking-wider mb-3 text-slate-200">Developed By</h3>
-                        <p className="text-emerald-400 font-black">
-                            Asvanth Sibbi R. V.
-                        </p>
-                        <p className="text-slate-400 font-medium">
-                            Computer Science Engineering
-                        </p>
-                        <p className="text-slate-400 font-medium">
-                            Full Stack Developer
-                        </p>
-                        
-                        <h3 className="font-black uppercase tracking-wider mb-2 mt-4 text-slate-200">Source Code</h3>
-                        <div className="flex">
-                            <a
-                                href="https://github.com/Asvanth16"
-                                target="_blank"
-                                rel="noreferrer"
-                                className="px-3 py-1.5 rounded-xl border border-slate-800 hover:border-emerald-500 transition font-bold text-xs"
-                            >
-                                💻 GitHub
-                            </a>
-                        </div>
+                        <h2 className="mb-3 text-sm font-medium text-[#30382f]">Built by</h2>
+                        <p className="text-sm font-medium text-[#30382f]">Asvanth Sibbi R. V.</p>
+                        <p className="mt-1 text-sm leading-6 text-[#687166]">Computer Science Engineering<br />Full Stack Developer</p>
+                        <a href="https://github.com/Asvanth16" target="_blank" rel="noreferrer" className={`${linkStyle} mt-4 inline-flex items-center gap-2`}><span aria-hidden="true" className="font-mono text-xs">&lt;/&gt;</span>Source code</a>
                     </div>
                 </div>
-
-                {/* Sub-footer Section */}
-                <div className="mt-8 pt-4 border-t border-slate-900 flex flex-col lg:flex-row justify-between items-center gap-2 text-center text-xs text-slate-400 font-medium">
-                    <p>
-                        © {new Date().getFullYear()} AgriMarket. Built for educational and portfolio purposes.
-                    </p>
-                    <p className="text-slate-600">
-                        Found an issue? Feel free to get in touch.
-                    </p>
+                <div className="mt-10 flex flex-col gap-2 border-t border-[#20251f]/10 pt-5 text-xs leading-5 text-[#687166] sm:flex-row sm:items-center sm:justify-between">
+                    <p>© {new Date().getFullYear()} AgriMarket. Built for educational and portfolio purposes.</p>
+                    <p>Found an issue? Get in touch.</p>
                 </div>
             </div>
         </footer>
